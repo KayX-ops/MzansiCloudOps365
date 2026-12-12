@@ -2,11 +2,19 @@
 
 **Version 1.0.0-rc.1 · Local Windows x64 release candidate**
 
+Created by **Michael Kopano Matthews** · Diploma in ICT Applications Development
+
 Manage an infrastructure inventory, diagnose simulated network failures and investigate security events across three fictional organizations. The application runs as one HTTPS process with a React client, an ASP.NET Core API and a persistent SQL Server LocalDB catalog.
 
 [Portfolio](docs/index.html) · [Interview guide](docs/guide.html) · [Architecture](ARCHITECTURE.md) · [Database](DATABASE_SCHEMA.md) · [Verification](TESTING.md) · [Release audit](SECURITY.md)
 
 ![Operations dashboard captured in a synthetic QA workspace](docs/images/overview.png)
+
+## Engineering contribution
+
+Michael defined the requirements and acceptance criteria and chose a shared database with server-side tenant isolation. During manual troubleshooting, he compared browser and API sign-in results with SQL Server diagnostics, membership records, lockout state and audit history. He tested administrator access across the three development tenants and led acceptance testing for the inventory, network and security workflows.
+
+**AI-assisted implementation.** OpenAI Codex assisted with C# and React implementation, debugging, automated testing and documentation. Michael directed the engineering work and made the final architecture and acceptance decisions.
 
 ## What you can demonstrate
 
@@ -79,3 +87,5 @@ Windows current-user DPAPI protects the six local credential files. Keep the ori
 ```
 
 Read the [API reference](API_DOCUMENTATION.md), [release scope and limitations](SECURITY.md) and [local operations notes](DEPLOYMENT.md). The static portfolio opens directly from `docs/index.html` and can be served from the repository’s `docs/` directory. Its browser-only demonstration uses local illustrative state. It cannot access the application database.
+
+To configure the creator’s optional profile links, edit [docs/profiles.js](docs/profiles.js). Enter the public GitHub username and the LinkedIn identifier that follows `/in/`. Leave either value empty to hide that link. The repository link on GitHub Pages is independent of the creator’s profile.

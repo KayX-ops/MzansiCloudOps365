@@ -13,6 +13,23 @@ if (location.hostname.endsWith(".github.io")) {
   }
 }
 
+const profiles = document.getElementById("profiles");
+if (profiles) {
+  const { github, linkedin } = window.creatorProfiles || {};
+  const addProfile = (label, url) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = label + " ↗";
+    link.rel = "noreferrer";
+    profiles.append(link);
+    profiles.hidden = false;
+  };
+  if (github && /^[a-z0-9](?:-?[a-z0-9]){0,38}$/i.test(github) && github.length <= 39)
+    addProfile("GitHub", "https://github.com/" + github);
+  if (linkedin && /^[\p{L}\p{N}_-]{1,100}$/u.test(linkedin))
+    addProfile("LinkedIn", "https://www.linkedin.com/in/" + encodeURIComponent(linkedin) + "/");
+}
+
 const screens = {
   inventory: "Search the tenant’s recorded assets by name, location or type.",
   topology: "The highlighted route crosses a simulated WAN. Diagnostics checks both directions.",

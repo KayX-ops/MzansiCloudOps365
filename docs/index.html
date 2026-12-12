@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mzansi CloudOps 365 · Engineering portfolio</title>
-<meta name="description" content="Explore a multi-tenant operations lab, from routed connectivity to security incident response.">
+<title>Mzansi CloudOps 365 · Michael Kopano Matthews</title>
+<meta name="description" content="Explore Michael Kopano Matthews’s multi-tenant operations lab, from routed connectivity to security incident response.">
 <link rel="stylesheet" href="site.css">
+<script src="profiles.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -18,6 +19,7 @@
 <section class="hero wrap">
 <div class="intro"><p class="eyebrow">Engineering portfolio / Version 1.0 RC1</p>
 <h1>Inside a network<br>operations lab<span>.</span></h1>
+<p class="byline">Created by <a href="#creator">Michael Kopano Matthews</a></p>
 <p class="lead">Mzansi CloudOps 365 brings inventory, simulated routing and security investigations into one local application for three fictional South African organizations.</p>
 <div class="actions"><a class="button" href="#lab">Try a link failure ↓</a><a href="guide.html">Study the system ↗</a></div></div>
 <figure class="preview"><a href="images/overview.png"><img src="images/overview.png" width="1440" height="930" alt="Application overview showing infrastructure health, fleet composition and active alerts"></a><figcaption>Johannesburg Enterprise Solutions · QA workspace</figcaption></figure>
@@ -52,6 +54,21 @@
 <article><h3>Can another checkout start safely?</h3><p>LocalDB shares database names within a Windows account. Fresh copies derive their catalog suffix from the checkout path while existing installations retain their original files.</p></article>
 <article><h3>Scope and limits</h3><p>Version 1 runs on Windows with a local SQL engine. Device health, packet delivery and threat scenarios are modeled. Identity sign-ins, database writes and case history are real. The showcase has no backend connection or telemetry collector.</p></article>
 </div></section>
+<section id="creator" class="wrap section creator" aria-labelledby="creator-name">
+<div>
+<p class="eyebrow">Project creator</p>
+<h2 id="creator-name">Michael Kopano Matthews</h2>
+<p class="lead">Diploma in ICT Applications Development</p>
+<div class="actions" id="profiles" hidden></div>
+</div>
+<div class="contribution">
+<h3>Engineering contribution</h3>
+<p>Michael defined the requirements and acceptance criteria. He chose a single application with a shared SQL database and required the API to check tenant membership on every workspace request.</p>
+<p>When sign-in results differed between the browser and API tests, Michael manually compared HTTP responses with SQL Server records. He checked database recovery, account lockouts, tenant memberships and authentication history.</p>
+<p>He tested the three administrator accounts in the development environment, reviewed the networking and security workflows and approved each phase after acceptance testing.</p>
+<p class="credit"><strong>AI-assisted implementation.</strong> OpenAI Codex helped write the C# and React code, investigate defects, automate tests and prepare documentation. Michael directed the work and made the final engineering and acceptance decisions.</p>
+</div>
+</section>
 </main>
 <footer class="wrap"><a href="guide.html">Engineering guide</a><a href="../TESTING.md" data-repo="TESTING.md">Test evidence</a><a href="../README.md" data-repo="">Source code ↗</a></footer>
 </body></html>
