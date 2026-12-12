@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering study guide · Mzansi CloudOps 365</title><link rel="stylesheet" href="site.css"><script defer src="site.js"></script></head>
+<body><header><nav class="wrap"><a class="brand" href="index.html"><b>M</b> Mzansi CloudOps <span>365</span></a><div><a href="index.html#lab">Browser demo</a><a href="../README.md" data-repo="">Source ↗</a></div></nav></header>
+<main class="wrap guide section">
+<p class="eyebrow">Interview study guide · Version 1.0</p>
+<h1>Explain the system from a single request.</h1>
+<p class="lead">Start with an operator editing a router. Follow that action through the user interface, authorization, network simulation and audit history. Then show how an analyst investigates the resulting evidence.</p>
+<h2>1. Start the lab</h2>
+<p>Use Windows x64, the .NET 10 SDK, Node.js 24 with npm, SQL Server Express LocalDB with MSSQLLocalDB, and a trusted ASP.NET development certificate. Run from the repository root in Windows PowerShell.</p>
+<pre>.\phase2\Start-Development.ps1 -Review</pre>
+<p>Visit https://localhost:7443. Sign in as <code>jhb.admin</code> using the generated password on the clipboard. The other prefixes are <code>pta</code> and <code>cpt</code>. To demonstrate the read-only view, sign out and run the following in another console.</p>
+<pre>.\phase2\Start-Development.ps1 -CopyPasswordFor jhb.viewer</pre>
+<h2>2. Trace a request</h2>
+<p><code>phase2/client/main.jsx</code> loads the profile and available organizations. The API serves the React bundle and JSON from one origin. <code>phase2/Api/Program.cs</code> delegates credential checks, hashing and lockout to ASP.NET Core Identity. The login action writes an audit entry before issuing the protected session cookie. A 204 response has no body. A subsequent workspace request establishes which organizations the user can see.</p>
+<p>The cookie is Secure, HttpOnly and SameSite Strict. It expires after 30 minutes without sliding renewal. Data Protection keys are ephemeral, so restarting the host ends existing sessions. The custom POST header works with a same-origin client and the absence of permissive CORS. The login limiter allows 20 requests per source IP per minute. Five failed password checks trigger a 15-minute account lockout.</p>
+<p><code>src/Infrastructure/FoundationDb.cs</code> filters workspace reads by user and active organization. <code>phase2/Api/Operations.cs</code> repeats this authorization inside a serializable transaction for each tenant operation. The cookie identifies the user. The route selects the tenant. A membership row gives that user a role for that tenant. A client-side tenant selection alone grants no rights.</p>
+<h2>3. Explain the data model</h2>
+<p>Organizations and Identity accounts form a many-to-many relationship through Memberships. The composite asset key pairs TenantId and Id. A write checks the current GUID revision, changes the asset and appends an activity record in the same transaction. Demonstrate stale-write protection by opening an edit in two tabs and saving different changes. The second save returns HTTP 409. Refresh and reopen the editor to read the current revision.</p>
+<p><code>Store.cs</code> extends the foundation EF model. NetworkRecord stores one versioned JSON graph per tenant. SocRecord stores rules, correlation cursors, alerts, cases and timelines. SecurityEvent stores individually indexed evidence. These aggregate documents make small lab edits atomic. Serializing an entire tenant document limits write throughput and complicates large analytical queries.</p>
+<h2>4. Work through a packet</h2>
+<p>Build the example network once. In <strong>Network → Diagnostics</strong> select Traceroute. The server at 10.10.0.10/24 recognizes that 10.30.0.10 is off-link, so it sends to 10.10.0.1. The access switch bridges VLAN 10. The campus router selects 10.30.0.0/24 via 192.0.2.2. The transit /30 has network .0, usable .1 and .2, and broadcast .3. The firewall delivers to the branch. Its default route sends the reply toward 192.0.2.1.</p>
+<p><code>NetworkModel.cs</code> validates address ranges and port references. <code>NetworkLab.cs</code> searches eligible switch ports, compares connected and static prefix lengths, detects repeated devices and independently walks the reply. Removing only the return route demonstrates asymmetric failure. Restore the default route and fail the transit cable to demonstrate a different cause. The highlighted path includes switches. The traceroute list omits bridging hops.</p>
+<p>Simulated latency is the sum of traversal delays. If each of two modeled traversals has 10% loss, expected delivery is 0.9 × 0.9 = 81%. The lab reports 19% loss. It never transmits an ICMP packet. A firewall acts as a routing device in this model.</p>
+<h2>5. Follow evidence into a case</h2>
+<p><code>SocAuditWorker.cs</code> checks for new application audit rows every 15 seconds. <code>SocWorkspace.cs</code> also synchronizes on access. A tenant-specific SQL application lock protects the cursor and aggregate. Unattributable identities stay out of tenant feeds. <code>SocIntake.cs</code> converts normalized samples into typed records while preserving their sample provenance.</p>
+<p>In <strong>Security → Event intake</strong>, run the repeated failed-sign-in scenario. Inspect the three events grouped under one alert. <code>Detection.cs</code> uses fixed UTC windows and groups by tenant, origin, rule and entity. Three failures in ten minutes qualify by default. Two failures on one side of a window boundary and one on the other will not qualify. Sign-in anomalies count distinct source addresses. Network observations count distinct destinations.</p>
+<p>Open an incident, assign the analyst, attach evidence and record a finding. Move through Investigating, Contained and Resolved. <code>SocApi.cs</code> checks legal transitions and revision tokens. Detection time starts at the earliest contributing event. Acknowledgment and resolution times start at detection. Missing milestones are excluded from each average. Historical samples can noticeably increase detection time.</p>
+<h2>6. Know the API surface</h2>
+<p>Authentication uses <code>POST /api/session</code>, <code>GET /api/profile</code>, <code>GET /api/workspaces</code> and <code>POST /api/session/logout</code>. All routes below use the prefix <code>/api/operations/{tenantId}</code>.</p>
+<ul><li><strong>Inventory</strong> — GET dashboard and assets, POST assets and assets/{id}/edit, remove or simulate.</li>
+<li><strong>Network</strong> — GET and POST network. GET network/probe takes a source interface ID and destination IPv4 address.</li>
+<li><strong>Security</strong> — GET soc, soc/events and soc/events/{id}. POST soc/import, soc/scenarios, soc/rules, soc/incidents and soc/incidents/{id}.</li></ul>
+<h2>7. Diagnose failures</h2>
+<ul><li><strong>Launcher stops before sign-in.</strong> Check <code>dotnet --list-sdks</code>, <code>node --version</code>, <code>sqllocaldb info</code> and <code>dotnet dev-certs https --check --trust</code>. The first restore needs NuGet and npm access. Check the exact failing dependency and preserve audit enforcement.</li>
+<li><strong>Port already occupied.</strong> Identify the process with <code>Get-NetTCPConnection -State Listen -LocalPort 7443</code>. Only stop a development host you control. QA uses 7453.</li>
+<li><strong>401 or expired session.</strong> Use the account and credential belonging to this checkout under the Windows user that created them. Check session expiry and lockout before retrying. Never paste credentials into diagnostic output.</li>
+<li><strong>403, 404 or 409.</strong> Check the requested role and POST header, verify the active membership and resource owner, or reload a stale revision respectively.</li>
+<li><strong>Unreachable branch.</strong> Check carrier and admin state at both ends, VLAN membership, addressing, next-hop reachability and the reply route in order.</li>
+<li><strong>Unexpected alert counts.</strong> Inspect source provenance, UTC bucket, entity, threshold, duplicate IDs and resolution state. Refresh after the worker interval.</li></ul>
+<p><a href="../TESTING.md" data-repo="TESTING.md">Verification evidence</a> · <a href="../DATABASE_SCHEMA.md" data-repo="DATABASE_SCHEMA.md">Database reference</a> · <a href="index.html">Portfolio</a></p>
+</main></body></html>

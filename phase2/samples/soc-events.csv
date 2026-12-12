@@ -1,0 +1,4 @@
+eventId,timestamp,source,category,severity,user,sourceIp
+review-auth-1,2026-01-15T09:02:00Z,Windows,AuthFailure,Medium,lab-user,192.0.2.40
+review-auth-2,2026-01-15T09:03:00Z,Windows,AuthFailure,Medium,lab-user,192.0.2.40
+review-auth-3,2026-01-15T09:04:00Z,Windows,AuthFailure,Medium,lab-user,192.0.2.40

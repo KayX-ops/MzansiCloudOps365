@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mzansi CloudOps 365 · Engineering portfolio</title>
+<meta name="description" content="Explore a multi-tenant operations lab, from routed connectivity to security incident response.">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Project">
+<a class="brand" href="#main"><b>M</b> Mzansi CloudOps <span>365</span></a>
+<div><a href="#screens">Screens</a><a href="#lab">Demo</a><a href="#architecture">Architecture</a><a class="source" href="../README.md" data-repo="">Source ↗</a></div>
+</nav></header>
+<main id="main">
+<section class="hero wrap">
+<div class="intro"><p class="eyebrow">Engineering portfolio / Version 1.0 RC1</p>
+<h1>Inside a network<br>operations lab<span>.</span></h1>
+<p class="lead">Mzansi CloudOps 365 brings inventory, simulated routing and security investigations into one local application for three fictional South African organizations.</p>
+<div class="actions"><a class="button" href="#lab">Try a link failure ↓</a><a href="guide.html">Study the system ↗</a></div></div>
+<figure class="preview"><a href="images/overview.png"><img src="images/overview.png" width="1440" height="930" alt="Application overview showing infrastructure health, fleet composition and active alerts"></a><figcaption>Johannesburg Enterprise Solutions · QA workspace</figcaption></figure>
+</section>
+<div class="stack"><div class="wrap"><strong>Built with</strong><span>React 19</span><span>ASP.NET Core 10</span><span>Identity</span><span>EF Core</span><span>SQL Server LocalDB</span></div></div>
+<section id="screens" class="wrap section gallery"><div><p class="eyebrow">Application tour</p><h2>Follow the operator.</h2><p>These screens come from the running Windows application using synthetic QA records.</p>
+<div class="choices" aria-label="Application screenshots">
+<button data-page="inventory" aria-pressed="true">Infrastructure inventory</button>
+<button data-page="topology" aria-pressed="false">Network diagnostics</button>
+<button data-page="security" aria-pressed="false">Security operations</button>
+<button data-page="login" aria-pressed="false">Sign-in</button>
+</div></div>
+<figure><a id="full" href="images/inventory.png"><img id="screen" loading="lazy" width="1440" height="930" src="images/inventory.png" alt="Inventory of tenant assets"></a><figcaption id="caption" aria-live="polite">Search the tenant’s recorded assets by name, location or type.</figcaption></figure>
+</section>
+<section id="lab" class="lab"><div class="wrap section">
+<p class="eyebrow">Browser-only demonstration · Simulated data</p>
+<h2>Can the campus reach the branch?</h2>
+<p>Break the transit link or remove the return route. Watch where the echo request or its reply stops. This illustration runs entirely in this tab.</p>
+<div class="controls"><button id="wire" aria-pressed="false">Fail transit link</button><button id="route" aria-pressed="false">Remove return route</button><button id="reset">Reset</button></div>
+<div id="diagram" class="diagram"><div>Campus host<small>10.10.0.10</small></div><i></i><div>Router<small>192.0.2.1</small></div><i class="transit"></i><div>Firewall<small>192.0.2.2</small></div><i></i><div>Branch VM<small>10.30.0.10</small></div></div>
+<div class="result" role="status"><strong id="verdict">Echo reply</strong><span id="detail">The router selects the branch /24. The firewall returns the reply through its default route.</span></div>
+</div></section>
+<section class="wrap section" id="architecture"><p class="eyebrow">System architecture</p><h2>One host, three workspaces.</h2>
+<div class="flow"><div><strong>React client</strong><p>Same-origin HTTPS requests carry the session cookie. The interface reflects each membership’s role.</p></div><div><strong>ASP.NET Core API</strong><p>Identity establishes the user. A transaction checks active membership and role before the operation runs.</p></div><div><strong>EF Core + LocalDB</strong><p>Tenant keys scope assets, network configuration, audit evidence, rules and incident histories.</p></div></div>
+<div class="split"><article><h3>Networking</h3><p>VLAN membership determines which ports can exchange frames. The routing engine chooses the longest matching prefix, resolves the next hop and checks the return path separately.</p></article>
+<article><h3>Security operations</h3><p>Seven rules group observations by origin, subject and time window. Analysts can trace evidence from an alert to an assigned case and a timestamped resolution.</p></article></div>
+<a class="textlink" href="guide.html">Explore the architecture and interview guide ↗</a>
+</section>
+<section class="notes"><div class="wrap section"><p class="eyebrow">Engineering decisions</p><h2>What the tests uncovered</h2>
+<article><h3>How does tenant isolation work?</h3><p>Each administrator has a separate generated credential. The API checks the signed-in user’s membership on every tenant route. Tests exercise foreign routes and foreign object IDs independently.</p></article>
+<article><h3>One alert per observation?</h3><p>Replaying a sample could inflate counts. A source identifier prevents duplicate ingestion, while a correlation window groups related evidence under one alert.</p></article>
+<article><h3>Can another checkout start safely?</h3><p>LocalDB shares database names within a Windows account. Fresh copies derive their catalog suffix from the checkout path while existing installations retain their original files.</p></article>
+<article><h3>Scope and limits</h3><p>Version 1 runs on Windows with a local SQL engine. Device health, packet delivery and threat scenarios are modeled. Identity sign-ins, database writes and case history are real. The showcase has no backend connection or telemetry collector.</p></article>
+</div></section>
+</main>
+<footer class="wrap"><a href="guide.html">Engineering guide</a><a href="../TESTING.md" data-repo="TESTING.md">Test evidence</a><a href="../README.md" data-repo="">Source code ↗</a></footer>
+</body></html>

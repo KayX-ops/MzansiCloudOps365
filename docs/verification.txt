@@ -1,0 +1,23 @@
+Mzansi CloudOps 365  |  1.0.0-rc.1  |  12 December 2026
+Selected output from local verification. Paths, SQL logs and identifiers omitted.
+
+QA Release and Edge
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+PASS: SOC audit provenance, all rules, thresholds, sample replay, atomic ingestion, incident lifecycle, evidence isolation, role enforcement, trends and timing metrics.
+PASS: trusted HTTPS browser sign-in, dashboard, theme, inventory, simulation, mobile layout, removal and logout.
+PASS: IPv4, VLANs, trunks, longest prefix, default route, return path, routing loop, outages, recovery, isolation, monitoring and topology browser workflow.
+PASS: tenant-scoped CRUD, search, roles, foreign IDs, stale updates, five simulations, metrics, activity and logout.
+
+Portfolio
+PASS: gallery, failure, return route, reset and both pages at 1440, 768, 390 and 320 px.
+
+Dependency audit
+The given project `Operations` has no vulnerable packages given the current sources.
+
+Historical regression results
+Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 22 s - Foundation.Tests.dll (net10.0)
+pass 6
+fail 0
+skipped 0

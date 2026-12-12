@@ -1,0 +1,11 @@
+[
+  {
+    "eventId": "review-endpoint-1",
+    "timestamp": "2026-01-15T10:05:00Z",
+    "source": "Sysmon",
+    "category": "MalwareSignal",
+    "severity": "Critical",
+    "user": "lab-user",
+    "sourceIp": "192.0.2.20"
+  }
+]
