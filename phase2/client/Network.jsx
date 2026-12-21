@@ -31,6 +31,7 @@ function Diagram({assets,config,selected,select,trace}) {
 }
 
 export default function Network({base,api,assets,canWrite,refresh,expired}) {
+  const [zoom,scale]=useState(1),[focus,filter]=useState("");
   const [view,setView]=useState(null),[device,select]=useState(""),[tab,setTab]=useState("Interfaces"),[editing,edit]=useState("");
   const [error,fail]=useState(""),[busy,work]=useState(false),[trace,setTrace]=useState(null),[method,setMethod]=useState("Ping");
   const selected=assets.find(a=>a.id===device)||assets[0];
@@ -51,7 +52,13 @@ export default function Network({base,api,assets,canWrite,refresh,expired}) {
   const addressed=n.ports.filter(p=>p.address);
   return <div className="network-work"><section className="panel"><div className="net-heading"><div><p className="source">Simulated WAN</p><h2>Network topology</h2></div>
     {canWrite&&!Object.values(n).some(rows=>rows.length)&&<button disabled={busy} onClick={()=>{try{save(routedLab(assets))}catch(e){fail(e.message)}}}>Build example network</button>}</div>
-    <Diagram assets={assets} config={n} selected={selected?.id} select={id=>{select(id);edit("");setTab("Interfaces")}} trace={trace}/>
+    <div className="bar"><label>Find a device<input type="search" value={focus} onChange={e=>filter(e.target.value)} placeholder="Name or location"/></label>
+    <button className="quiet" disabled={zoom<=1} onClick={()=>scale(zoom-.5)}>−</button>
+    <button className="quiet" onClick={()=>scale(1)}>{zoom*100}% · Reset</button>
+    <button className="quiet" disabled={zoom>=3} onClick={()=>scale(zoom+.5)}>+</button>
+    <span>{n.links.filter(l=>l.up).length} / {n.links.length} links up</span></div>
+    {focus&&<div className="bar">{assets.filter(a=>(a.name+" "+a.location).toLowerCase().includes(focus.toLowerCase())).map(a=><button key={a.id} className="quiet" onClick={()=>{select(a.id);edit("");setTab("Interfaces");filter("")}}>{a.name}</button>)}</div>}
+    <div className="mapwindow"><div className={"zoom"+zoom*10}><Diagram assets={assets} config={n} selected={selected?.id} select={id=>{select(id);edit("");setTab("Interfaces")}} trace={trace}/></div></div>
     <Field title="Inspect device"><select value={selected?.id||""} onChange={e=>{select(e.target.value);edit("")}}>{assets.map(a=><option key={a.id} value={a.id}>{a.name} · {a.state}</option>)}</select></Field>
   </section>
   {error&&<p role="alert">{error}</p>}

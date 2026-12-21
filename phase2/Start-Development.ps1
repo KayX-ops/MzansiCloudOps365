@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$TestCatalog,[switch]$BuildOnly,[switch]$Review,[ValidateSet('jhb.admin','pta.admin','cpt.admin','jhb.viewer','pta.viewer','cpt.viewer')][string]$CopyPasswordFor)
+param([switch]$NewOrganization,[switch]$TestCatalog,[switch]$BuildOnly,[switch]$Review,[ValidateSet('jhb.admin','pta.admin','cpt.admin','jhb.viewer','pta.viewer','cpt.viewer')][string]$CopyPasswordFor)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $env:DOTNET_CLI_HOME="$root\.local\dotnet"
@@ -70,9 +70,20 @@ try {
    $cred=Import-Clixml -LiteralPath $path
    [Environment]::SetEnvironmentVariable("P2_${city}_$role",$cred.GetNetworkCredential().Password)
   }}
+  if($NewOrganization){
+   if($TestCatalog){throw 'Use the development catalog to create an organisation.'}
+   $env:MZANSI_V2_NEW_ORG=Read-Host 'Organisation name'
+   if([string]::IsNullOrWhiteSpace($env:MZANSI_V2_NEW_ORG)){throw 'Enter an organisation name.'}
+   $env:MZANSI_V2_OWNER=Read-Host 'New administrator username'
+   $sec=Read-Host 'New lab password (14+ characters, mixed case, number and symbol)' -AsSecureString
+   $env:MZANSI_V2_SECRET=([Management.Automation.PSCredential]::new('local',$sec)).GetNetworkCredential().Password
+  }
   dotnet $app --init
   if($LASTEXITCODE){throw 'Development initialization failed'}
  } finally {
+  $env:MZANSI_V2_NEW_ORG=$null
+  $env:MZANSI_V2_OWNER=$null
+  $env:MZANSI_V2_SECRET=$null
   foreach($city in 'jhb','pta','cpt'){foreach($role in 'admin','viewer'){[Environment]::SetEnvironmentVariable("P2_${city}_$role",$null)}}
  }
  if(!$BuildOnly){

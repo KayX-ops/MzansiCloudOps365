@@ -82,7 +82,10 @@ internal static class DevCatalog
         var db = scope.ServiceProvider.GetRequiredService<FoundationDb>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<Account>>();
         await db.Database.EnsureCreatedAsync();
-        var orgs = await db.Organizations.OrderBy(o => o.Id).ToListAsync();
+        Guid[] seeded = [
+            new("10000000-0000-4000-8000-000000000001"),
+            new("10000000-0000-4000-8000-000000000002"),
+            new("10000000-0000-4000-8000-000000000003") ];
         string[] cities = ["jhb","pta","cpt"];
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         // EnsureCreated initializes a new lab. Existing Phase 2 catalogs need only this additive upgrade.
@@ -98,9 +101,9 @@ internal static class DevCatalog
                 );
             """);
         await db.Database.ExecuteSqlRawAsync(SocSchema.Upgrade);
-        for (int i = 0; i < orgs.Count; i++)
+        for (int i = 0; i < seeded.Length; i++)
         {
-            var tenant = orgs[i].Id;
+            var tenant = seeded[i];
             var city = cities[i];
             foreach (var role in new[] { WorkspaceRole.TenantAdministrator, WorkspaceRole.Employee })
             {
@@ -122,6 +125,23 @@ internal static class DevCatalog
             }
         }
         await db.SaveChangesAsync();
+        var orgName = Environment.GetEnvironmentVariable("MZANSI_V2_NEW_ORG")?.Trim();
+        if (!string.IsNullOrEmpty(orgName))
+        {
+            var login = Environment.GetEnvironmentVariable("MZANSI_V2_OWNER")?.Trim();
+            var password = Environment.GetEnvironmentVariable("MZANSI_V2_SECRET");
+            if (orgName.Length > 160 || string.IsNullOrWhiteSpace(login) || login.Length > 60 ||
+                string.IsNullOrEmpty(password) || password.Length > 256 ||
+                await db.Organizations.AnyAsync(o => o.Name == orgName))
+                throw new InvalidOperationException("Choose a unique organisation and valid owner credentials.");
+            var owner = new Account { Id = Guid.NewGuid(), UserName = login };
+            if (!(await users.CreateAsync(owner,password)).Succeeded)
+                throw new InvalidOperationException("Check owner username and password complexity.");
+            var org = new Organization { Id = Guid.NewGuid(), Name = orgName, Active = true };
+            db.Organizations.Add(org);
+            db.Memberships.Add(new Membership { UserId = owner.Id, TenantId = org.Id, Role = WorkspaceRole.TenantAdministrator });
+            await db.SaveChangesAsync();
+        }
         await tx.CommitAsync();
     }
 }

@@ -101,6 +101,12 @@ app.MapPost("/api/session", async (Login input, UserManager<Account> users, Sign
         string.IsNullOrEmpty(input.Password) || input.Password.Length > 256) return Results.BadRequest();
     var user = await users.FindByNameAsync(input.Username);
     var result = user == null ? SignInResult.Failed : await signIn.CheckPasswordSignInAsync(user, input.Password, true);
+    if (result.Succeeded && user!.TwoFactorEnabled)
+    {
+        if (string.IsNullOrWhiteSpace(input.Code)) return Results.Ok(new { requiresCode = true });
+        if (input.Code.Length > 64) return Results.BadRequest();
+        result = await AccessHub.SecondFactor(users, user, input.Code.Trim(), input.Recovery);
+    }
     var audit = db.AuthenticationEvents.Add(new AuthenticationEvent { UserId = user?.Id, OccurredAt = DateTimeOffset.UtcNow,
         Outcome = result.Succeeded ? "Succeeded" : result.IsLockedOut ? "LockedOut" : "Failed" });
     var memberships = user == null ? [] : await db.Memberships.Where(m => m.UserId == user.Id).Select(m => m.TenantId).Take(2).ToListAsync(ct);
@@ -144,8 +150,9 @@ app.MapGet("/api/workspaces/{tenantId:guid}/admin", async (Guid tenantId, Claims
     return workspace.Role == WorkspaceRole.TenantAdministrator ? Results.Ok(workspace) : Results.Forbid();
 }).RequireAuthorization();
 
+AccessHub.Map(app);
 Operations.Map(app);
 app.MapGet("/api/profile", (ClaimsPrincipal user) => new { name = user.Identity!.Name }).RequireAuthorization();
 app.Run();
-public sealed record Login(string? Username, string? Password);
+public sealed record Login(string? Username, string? Password, string? Code = null, bool Recovery = false);
 public partial class Program { }
