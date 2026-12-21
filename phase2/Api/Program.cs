@@ -32,13 +32,24 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdent
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.Cookie.Name = Environment.GetEnvironmentVariable("MZANSI_PHASE2_TEST") == "1"
-        ? "__Host-CloudOpsPhase2QA"
-        : "__Host-CloudOpsPhase2";
+        ? "__Host-CloudOpsV2QA"
+        : "__Host-CloudOpsV2";
     o.Cookie.HttpOnly = true;
     o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     o.Cookie.SameSite = SameSiteMode.Strict;
     o.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     o.SlidingExpiration = false;
+    // Check every request so revoked sessions cannot wait out a validation interval.
+    // Do not renew the cookie here. Preserve the absolute 30-minute lifetime.
+    o.Events.OnValidatePrincipal = async context =>
+    {
+        var manager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<Account>>();
+        if (await manager.ValidateSecurityStampAsync(context.Principal) is null)
+        {
+            context.RejectPrincipal();
+            await manager.SignOutAsync();
+        }
+    };
     o.Events.OnRedirectToLogin = context =>
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -104,6 +115,16 @@ app.MapPost("/api/session", async (Login input, UserManager<Account> users, Sign
 
 app.MapPost("/api/session/logout", async (SignInManager<Account> signIn) =>
 {
+    await signIn.SignOutAsync();
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapPost("/api/session/logout-all", async (ClaimsPrincipal principal, UserManager<Account> users, SignInManager<Account> signIn) =>
+{
+    var account = await users.GetUserAsync(principal);
+    if (account is null) return Results.Unauthorized();
+    var rotation = await users.UpdateSecurityStampAsync(account);
+    if (!rotation.Succeeded) return Results.Conflict();
     await signIn.SignOutAsync();
     return Results.NoContent();
 }).RequireAuthorization();
