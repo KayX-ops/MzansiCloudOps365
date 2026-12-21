@@ -1,7 +1,8 @@
 import React,{useState,useEffect} from "react";
 import "./hub.css";
+import {Field} from "./Field.jsx";
 
-export function Portal({Brand,api,run,session,busy,error,toggle}){
+export function Portal({Brand,api,run,session,busy,error,toggle,paused}){
  const [challenge,setChallenge]=useState(false),[recovery,setRecovery]=useState(false);
  const [show,reveal]=useState(false),[username,setUsername]=useState("");
  const hint={jhb:"Johannesburg",pta:"Pretoria",cpt:"Cape Town"}[username.toLowerCase().split(".")[0]];
@@ -14,12 +15,8 @@ export function Portal({Brand,api,run,session,busy,error,toggle}){
      await session()
    })
  }
- return <main className="gateway">
- <svg className="atlas" aria-hidden="true" viewBox="0 0 1400 820" preserveAspectRatio="xMidYMid slice">
- {Array.from({length:32},(_,i)=><path key={i} d={`M -40 ${170+i*15} C 290 ${60+i*6} 210 ${660+i*14} 620 ${510+i*15} S 1130 ${-140+i*22} 1480 ${120+i*19}`}/>)}
- <path className="rail" d="M-20 210H162L309 357H520 M890 530H1090L1220 400H1450 M-10 713H190L355 548H505 M950 300H1110L1350 60"/>
- {[[162,210],[309,357],[1090,530],[1220,400],[190,713],[1110,300]].map(([x,y])=><g key={x}><circle cx={x} cy={y} r="17"/><circle cx={x} cy={y} r="5" fill="#ffcf44"/></g>)}
- </svg>
+ return <main className="gateway" data-motion={paused?"off":"on"}>
+ <Field paused={paused}/>
  <div className="gatebar"><Brand/>{toggle}</div>
  <section className="gatecard">
  <div className="gateflag"><span>IDENTITY & ACCESS</span><b>V2</b></div>
